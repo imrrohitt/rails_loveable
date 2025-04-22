@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  prompt: MyText
+  status: MyString
+  slug: MyString
+  directory: MyString
+  zip_path: MyString
+  github_url: MyString
+
+two:
+  prompt: MyText
+  status: MyString
+  slug: MyString
+  directory: MyString
+  zip_path: MyString
+  github_url: MyString

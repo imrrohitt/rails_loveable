@@ -1,0 +1,18 @@
+<!-- app/views/projects/new.html.erb -->
+<h1>Chat to Generate Your Rails App</h1>
+
+<%= form_with model: @project,
+              url: chat_path,
+              local: true do |f| %>
+
+  <div>
+    <%= f.label :prompt, "Tell me what to build:" %><br>
+    <%= f.text_area :prompt,
+                    rows: 4,
+                    placeholder: "e.g. Build me a blog with users and comments" %>
+  </div>
+
+  <div style="margin-top: 1em;">
+    <%= f.submit "Generate App", class: "button" %>
+  </div>
+<% end %>

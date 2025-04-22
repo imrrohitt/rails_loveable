@@ -1,0 +1,250 @@
+<!-- app/views/projects/show.html.erb -->
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-4xl mx-auto px-4">
+    <!-- Header Section -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+      <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-800">Project: <span class="text-blue-600"><%= @project.slug %></span></h1>
+        <div class="flex space-x-4">
+          <%= link_to "Back to Home", root_path, class: "text-gray-600 hover:text-gray-800 transition duration-200" %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Section -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4 text-gray-800">Status</h2>
+      <div id="status-container" class="p-4 rounded-lg transition-all duration-300 <%= @project.status&.start_with?('error') ? 'bg-red-50 border border-red-200' : 'bg-blue-50 border border-blue-200' %>">
+        <div class="flex items-center">
+          <% if @project.status == "pending" %>
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mr-3"></div>
+            <div>
+              <p class="text-lg font-medium text-blue-800">Initializing Project</p>
+              <p class="text-sm text-blue-600">Setting up your Rails application...</p>
+            </div>
+          <% elsif @project.status == "building" %>
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mr-3"></div>
+            <div>
+              <p class="text-lg font-medium text-blue-800">Building Application</p>
+              <p class="text-sm text-blue-600">Generating files and installing dependencies...</p>
+            </div>
+          <% elsif @project.status&.start_with?('error') %>
+            <div class="text-red-600">
+              <i class="fas fa-exclamation-circle text-2xl mr-3"></i>
+              <div>
+                <p class="text-lg font-medium">Error</p>
+                <p class="text-sm"><%= @project.status.gsub('error: ', '') %></p>
+              </div>
+            </div>
+          <% elsif @project.status == "ready" %>
+            <div class="text-green-600">
+              <i class="fas fa-check-circle text-2xl mr-3"></i>
+              <div>
+                <p class="text-lg font-medium">Ready!</p>
+                <p class="text-sm">Your project is ready to use</p>
+              </div>
+            </div>
+          <% else %>
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mr-3"></div>
+            <div>
+              <p class="text-lg font-medium text-blue-800">Processing</p>
+              <p class="text-sm text-blue-600">Working on your request...</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4 text-gray-800">Progress</h2>
+      <div class="space-y-4">
+        <div class="flex items-center">
+          <div id="step1" class="w-8 h-8 rounded-full flex items-center justify-center <%= @project.status == 'ready' ? 'bg-green-500' : 'bg-gray-200' %>">
+            <i class="fas fa-check text-white"></i>
+          </div>
+          <div class="ml-4">
+            <p class="font-medium">Project Initialization</p>
+            <p class="text-sm text-gray-500">Setting up project structure</p>
+          </div>
+        </div>
+
+        <div class="flex items-center">
+          <div id="step2" class="w-8 h-8 rounded-full flex items-center justify-center <%= @project.status == 'ready' ? 'bg-green-500' : 'bg-gray-200' %>">
+            <i class="fas fa-check text-white"></i>
+          </div>
+          <div class="ml-4">
+            <p class="font-medium">Rails App Generation</p>
+            <p class="text-sm text-gray-500">Creating your Rails application</p>
+          </div>
+        </div>
+
+        <div class="flex items-center">
+          <div id="step3" class="w-8 h-8 rounded-full flex items-center justify-center <%= @project.status == 'ready' ? 'bg-green-500' : 'bg-gray-200' %>">
+            <i class="fas fa-check text-white"></i>
+          </div>
+          <div class="ml-4">
+            <p class="font-medium">Dependencies Installation</p>
+            <p class="text-sm text-gray-500">Installing required gems</p>
+          </div>
+        </div>
+
+        <div class="flex items-center">
+          <div id="step4" class="w-8 h-8 rounded-full flex items-center justify-center <%= @project.status == 'ready' ? 'bg-green-500' : 'bg-gray-200' %>">
+            <i class="fas fa-check text-white"></i>
+          </div>
+          <div class="ml-4">
+            <p class="font-medium">Finalization</p>
+            <p class="text-sm text-gray-500">Preparing for download</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prompt Section -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4 text-gray-800">Your Prompt</h2>
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <p class="text-gray-800"><%= @project.prompt %></p>
+      </div>
+    </div>
+
+    <!-- Actions Section -->
+    <% if @project.status == "ready" %>
+      <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-semibold mb-4 text-gray-800">Actions</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <%= link_to download_project_path(@project.slug), class: "flex items-center justify-center p-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition duration-200" do %>
+            <i class="fas fa-download mr-2"></i>
+            <span>Download Project</span>
+          <% end %>
+
+          <%= link_to files_project_path(@project.slug), class: "flex items-center justify-center p-4 bg-green-500 text-white rounded-lg hover:bg-green-600 transition duration-200" do %>
+            <i class="fas fa-folder mr-2"></i>
+            <span>View Files</span>
+          <% end %>
+
+          <% if @project.preview_port %>
+            <a href="http://localhost:<%= @project.preview_port %>" target="_blank" class="flex items-center justify-center p-4 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition duration-200">
+              <i class="fas fa-external-link-alt mr-2"></i>
+              <span>Live Preview</span>
+            </a>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  // Function to update the status display
+  function updateStatus(status) {
+    const statusContainer = document.getElementById('status-container');
+    let statusHtml = '';
+    
+    if (status === 'pending') {
+      statusHtml = `
+        <div class="flex items-center">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mr-3"></div>
+          <div>
+            <p class="text-lg font-medium text-blue-800">Initializing Project</p>
+            <p class="text-sm text-blue-600">Setting up your Rails application...</p>
+          </div>
+        </div>
+      `;
+      updateStep(1, true);
+    } else if (status === 'building') {
+      statusHtml = `
+        <div class="flex items-center">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mr-3"></div>
+          <div>
+            <p class="text-lg font-medium text-blue-800">Building Application</p>
+            <p class="text-sm text-blue-600">Generating files and installing dependencies...</p>
+          </div>
+        </div>
+      `;
+      updateStep(2, true);
+    } else if (status.startsWith('error')) {
+      statusHtml = `
+        <div class="text-red-600">
+          <i class="fas fa-exclamation-circle text-2xl mr-3"></i>
+          <div>
+            <p class="text-lg font-medium">Error</p>
+            <p class="text-sm">${status.replace('error: ', '')}</p>
+          </div>
+        </div>
+      `;
+    } else if (status === 'ready') {
+      statusHtml = `
+        <div class="text-green-600">
+          <i class="fas fa-check-circle text-2xl mr-3"></i>
+          <div>
+            <p class="text-lg font-medium">Ready!</p>
+            <p class="text-sm">Your project is ready to use</p>
+          </div>
+        </div>
+      `;
+      updateAllSteps(true);
+    } else {
+      statusHtml = `
+        <div class="flex items-center">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mr-3"></div>
+          <div>
+            <p class="text-lg font-medium text-blue-800">Processing</p>
+            <p class="text-sm text-blue-600">Working on your request...</p>
+          </div>
+        </div>
+      `;
+    }
+    
+    statusContainer.innerHTML = statusHtml;
+    statusContainer.className = `p-4 rounded-lg transition-all duration-300 ${status.startsWith('error') ? 'bg-red-50 border border-red-200' : 'bg-blue-50 border border-blue-200'}`;
+  }
+
+  // Function to update step status
+  function updateStep(stepNumber, completed) {
+    const step = document.getElementById(`step${stepNumber}`);
+    if (completed) {
+      step.classList.remove('bg-gray-200');
+      step.classList.add('bg-green-500');
+    } else {
+      step.classList.remove('bg-green-500');
+      step.classList.add('bg-gray-200');
+    }
+  }
+
+  // Function to update all steps
+  function updateAllSteps(completed) {
+    for (let i = 1; i <= 4; i++) {
+      updateStep(i, completed);
+    }
+  }
+
+  // Function to check project status
+  function checkStatus() {
+    fetch(`/projects/<%= @project.slug %>/status`)
+      .then(response => response.json())
+      .then(data => {
+        updateStatus(data.status);
+        
+        // If project is ready or has an error, stop polling
+        if (data.status === 'ready' || data.status.startsWith('error')) {
+          // Reload the page to show the final state
+          window.location.reload();
+        } else {
+          // Continue polling every 5 seconds
+          setTimeout(checkStatus, 5000);
+        }
+      })
+      .catch(error => {
+        console.error('Error checking status:', error);
+        // Continue polling even if there's an error
+        setTimeout(checkStatus, 5000);
+      });
+  }
+
+  // Start polling if project is not ready
+  <% if @project.status != 'ready' && !@project.status&.start_with?('error') %>
+    checkStatus();
+  <% end %>
+</script> 
